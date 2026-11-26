@@ -1,0 +1,22 @@
+# Secrets: never upload
+.env
+*.key
+
+# Full dataset: too big for GitHub (only the sample is here)
+data/*
+!data/README.md
+!data/hdfs_sample.log
+loghub/
+*.zip
+*.tar.gz
+*.tar
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# System files
+.DS_Store
+Thumbs.db
