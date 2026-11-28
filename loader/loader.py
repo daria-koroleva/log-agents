@@ -5,9 +5,13 @@ producer=Producer({"bootstrap.servers":"localhost:29092,localhost:39092,localhos
 
 def send_file(path,topic,use_block_id):
     count=0
-    with open(path,encoding="utf-8") as f:
+    skipped=0
+    with open(path,encoding="utf-8",errors="replace") as f:
         for line in f:
             line=line.strip()
+            if line=="":
+                skipped+=1
+                continue
             if use_block_id:
                 key=extract_block_id(line)
             else:
@@ -21,7 +25,7 @@ def send_file(path,topic,use_block_id):
             producer.poll(0)
             count+=1
 
-    print("Sent",count,"lines from",path," to",topic)
+    print("Sent",count,"lines from",path," to",topic,"-skipped",skipped)
 
 send_file("../data/hdfs_sample.log","hdfs-logs",True)
 send_file("../../loghub/openstack/openstack_normal1.log","openstack-logs",False)
