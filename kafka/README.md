@@ -1,16 +1,16 @@
-\# Kafka
+# Kafka
 
 
 
-\## Before you start
+## Before you start
 
-\- Docker Desktop is running
+- Docker Desktop is running
 
-\- Get the latest files: `git pull`
+- Get the latest files: `git pull`
 
 
 
-\## 1. Start the 3 brokers
+## 1. Start the 3 brokers
 
 Run in this `kafka` folder. Docker downloads Kafka the first time, nothing to install.
 
@@ -22,7 +22,7 @@ docker compose up -d
 
 
 
-\## 2. Create the 3 topics
+## 2. Create the 3 topics
 
 6 partitions each. Only needed once.
 
@@ -38,7 +38,7 @@ docker exec kafka-1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:19
 
 
 
-\## 3. Check the topics
+## 3. Check the topics
 
 ```
 
@@ -48,7 +48,7 @@ docker exec kafka-1 /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka-1:19
 
 
 
-\## Stop and restart
+## Stop and restart
 
 | Command | What it does |
 
