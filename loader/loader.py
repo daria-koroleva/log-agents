@@ -1,9 +1,13 @@
+import os  
 from confluent_kafka import Producer
 from parse import extract_block_id
 
 producer=Producer({"bootstrap.servers":"localhost:29092,localhost:39092,localhost:49092"})
 
 def send_file(path,topic,use_block_id):
+    if not os.path.exists(path):                 
+        print("File not found,skipping:",path)   
+        return  
     count=0
     skipped=0
     with open(path,encoding="utf-8",errors="replace") as f:
