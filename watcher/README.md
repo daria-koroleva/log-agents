@@ -56,9 +56,10 @@ cat output/flagged_w*.txt | sort -u > output/flagged_all.txt    # for Ahad
 
 ## AI use
 
-I used Claude (Anthropic) as a coding assistant. The design comes from our team plan; I had Claude draft the first version of the code and tests, then I checked it, ran it on our sample.
+I used Claude (Anthropic) as a coding assistant. The design comes from our team plan; I had Claude draft the first version of the code and tests, then I checked it and ran it on our sample.
 
 | Date | What |
 |---|---|
 | Nov 29 | Drafted the watcher code and tests with Claude from our task sheet and the repo setup |
 | Nov 30 | Ran `score.py` on the sample: 63 of 313 problem blocks caught, 0 false alarms. Simple keywords only catch about 20%, rules need tuning |
+| Dec 1 | Ran `find_rules.py`, added "empty packet" and "deleting block" to the rule words. Score went from 63 to 90 of 313 caught (2 false alarms, 97.8% of flags real). Most missed blocks have no bad line, the problem is a missing step, so line rules cannot see them |
