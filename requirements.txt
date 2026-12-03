@@ -1,1 +1,11 @@
+# Kafka communication
 confluent-kafka==2.16.2
+
+# Embedding generation and vector calculations
+sentence-transformers==6.3.0
+torch==2.15.0
+numpy==2.4.6
+
+# Replicated shared memory and automatic failover
+qdrant-client==1.20.0
+httpx==0.29.0
