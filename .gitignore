@@ -20,6 +20,11 @@ venv/
 .venv311/
 .idea/
 
+# Agent output: incident reports, not for the repo
+agents/output/
+
 # System files
 .DS_Store
 Thumbs.db
+
+.archify

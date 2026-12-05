@@ -13,13 +13,44 @@ SERVERS = "localhost:29092,localhost:39092,localhost:49092"
 TOPICS = "hdfs-logs,openstack-logs,zookeeper-logs"
 OUT = "output"
 
-BATCH_SIZE = 15        # blocks per batch
 MAX_LINES = 20         # lines kept per block
 MAX_WAIT = 30          # seconds before a smaller batch is sent anyway
-CALLS_PER_MIN = 10     # limit on calls to the Analyst (LLM)
 MAX_TRIES = 3          # tries per block before giving up
 SAVE_EVERY = 1000      # lines between progress saves
 LOG_EVERY = 10000      # lines between speed logs
+
+
+def load_dotenv():
+    # repo-root .env, without overriding variables already set in the shell
+    path = os.path.join(os.path.dirname(__file__), "..", ".env")
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = value
+
+
+def number(name, default):
+    raw = os.environ.get(name, "").strip()
+    try:
+        value = int(raw)
+    except ValueError:
+        return default
+    if value < 1:
+        return default
+    return value
+
+
+load_dotenv()
+BATCH_SIZE = number("BATCH_SIZE", 15)          # blocks per batch
+CALLS_PER_MIN = number("CALLS_PER_MIN", 10)    # limit on calls to the Analyst (LLM)
 
 
 class Watcher:
