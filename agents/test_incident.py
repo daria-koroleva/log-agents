@@ -1,15 +1,29 @@
-# test_incident.py - checks the incident record, no Qdrant and no model
+# test_incident.py - checks the incident record and the Qdrant call shape, no cluster and no model
 # Aryan. Drafted in Cursor.
 # Prompt: "Check one report per block_id, the shape Ahad scores on."
-
-import os
 
 import incident
 from incident import check_incident, make_incident, save_incident, search_incidents, time_of
 
-incident.MOCK_PATH = os.path.join(os.path.dirname(__file__), "output", "incidents_mock_test.jsonl")
-if os.path.exists(incident.MOCK_PATH):
-    os.remove(incident.MOCK_PATH)
+
+class Store:
+    def __init__(self):
+        self.saved = []
+
+    def save_hdfs_incident(self, block_id, logs, analysis, severity, incident_id=None):
+        self.saved.append((block_id, list(logs), analysis, severity))
+        return "id-1"
+
+    def find_similar_hdfs_incidents(self, logs, limit=5, **kwargs):
+        return [{
+            "block_id": "blk_9",
+            "analysis": "An earlier copy also timed out.",
+            "severity": "medium",
+        }][:limit]
+
+
+store = Store()
+incident.hdfs_memory = lambda: store
 
 block = {
     "block_id": "blk_1",
@@ -31,7 +45,13 @@ assert good["Description"].startswith("Disk failed")
 assert good["similar_incidents"][0]["block_id"] == "blk_9"
 assert "batch_id" not in good
 assert check_incident(good) == []
-assert save_incident(good) is True
+assert save_incident(good, block["lines"]) is True
+assert store.saved == [(
+    "blk_1",
+    ["081109 203615 148 WARN dfs.DataNode: blk_1 failed"],
+    "Disk failed while the block was copied.",
+    "high",
+)]
 
 openstack = make_incident(
     {"block_id": "instance-abc", "severity": "low", "lines": ["2017-05-15 12:01:02 instance down"]},
@@ -39,6 +59,8 @@ openstack = make_incident(
 )
 assert openstack["Source"] == "openstack"
 assert openstack["Time"] == "2017-05-15 12:01:02"
+assert save_incident(openstack, ["2017-05-15 12:01:02 instance down"]) is True
+assert len(store.saved) == 1
 
 zk = make_incident(
     {"block_id": "zookeeper-logs:p3", "severity": "medium", "lines": []},
@@ -56,13 +78,17 @@ problems = check_incident(bad)
 assert any("Severity" in item for item in problems)
 assert any("Description" in item for item in problems)
 assert any("block_id" in item for item in problems)
-assert save_incident(bad) is False
+assert save_incident(bad, block["lines"]) is False
+assert len(store.saved) == 1
+assert save_incident(good, []) is False
 
 assert check_incident("nope") == ["record must be an object"]
-found = search_incidents(["blk_1", "blk_missing"])
-assert [item["block_id"] for item in found] == ["blk_1"]
-assert search_incidents(["blk_missing"]) == []
+found = search_incidents(block["lines"])
+assert found[0]["block_id"] == "blk_9"
+assert found[0]["Severity"] == "medium"
+assert found[0]["Description"].startswith("An earlier copy")
+assert check_incident(found[0]) == []
+assert search_incidents([]) == []
 assert time_of([]) == ""
-os.remove(incident.MOCK_PATH)
 
 print("incident checks passed")

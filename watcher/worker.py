@@ -162,10 +162,11 @@ class Watcher:
         try:
             results = self.analyst.send(batch)
         except Exception as e:
-            # analyst down: keep the blocks and try again in a while
-            print(f"[{self.name}] analyst not reachable, retrying in {MAX_WAIT}s: {e}")
+            # no reply at all: the batch was not processed, so keep it and try again
+            print(f"[{self.name}] analyst call failed, retrying in {MAX_WAIT}s: {e}")
             self.down_until = time.time() + MAX_WAIT
             return
+        # a reply means these blocks were processed, including a low-severity or fallback cause
         self.sent += 1
 
         got = set()

@@ -24,7 +24,7 @@ HOST = os.environ.get("AGENT_HOST", "localhost")
 _background = set()
 
 INSTRUCTION = """You receive a JSON batch of suspicious log blocks from a distributed system.
-For every block in "blocks", explain in 1-2 sentences what most likely went wrong
+For every block in "blocks", give one cause of at most 12 words
 and rate severity as low, medium or high.
 high: crash, data loss, or a node that stopped.
 medium: a failed or timed-out operation that may recover.
@@ -69,26 +69,34 @@ def hand_off(payload):
     task.add_done_callback(_background.discard)
 
 
-def past_by_block(block_ids):
-    # Qdrant search is Student 5's. A miss or an error leaves the batch on its own.
-    grouped = {block_id: [] for block_id in block_ids}
-    try:
-        found = search_incidents(block_ids)
-    except Exception as e:
-        print(f"[analyst] past-incident search failed, continuing: {e}")
-        return [], grouped
+async def past_by_block(blocks):
+    # Each block is searched by its own log lines. A miss leaves that block on its own.
+    # The embedding call runs off this thread. A stuck model must not block the reply.
+    grouped = {}
     notes = []
-    for item in found:
-        if not isinstance(item, dict):
+    for block in blocks or []:
+        if not isinstance(block, dict) or not block.get("block_id"):
             continue
-        note = {
-            "block_id": item.get("block_id", ""),
-            "Severity": item.get("Severity", ""),
-            "Description": item.get("Description", ""),
-        }
-        notes.append(note)
-        if note["block_id"] in grouped:
-            grouped[note["block_id"]].append(note)
+        block_id = block["block_id"]
+        grouped.setdefault(block_id, [])
+        try:
+            found = await asyncio.wait_for(
+                asyncio.to_thread(search_incidents, block.get("lines") or []),
+                timeout=60,
+            )
+        except Exception as e:
+            print(f"[analyst] past-incident search failed, continuing: {e}")
+            continue
+        for item in found:
+            if not isinstance(item, dict):
+                continue
+            note = {
+                "block_id": item.get("block_id", ""),
+                "Severity": item.get("Severity", ""),
+                "Description": item.get("Description", ""),
+            }
+            notes.append(note)
+            grouped[block_id].append(note)
     return notes, grouped
 
 
@@ -123,9 +131,9 @@ class Analyst(BaseAgent):
             print(f"[analyst] bad batch, empty reply: {e}")
             reply = {"batch_id": "", "results": []}
         else:
-            block_ids = [b.get("block_id") for b in batch.get("blocks") or [] if isinstance(b, dict) and b.get("block_id")]
+            blocks = [b for b in batch.get("blocks") or [] if isinstance(b, dict) and b.get("block_id")]
             prompt = INSTRUCTION + json.dumps(batch)
-            notes, grouped = past_by_block(block_ids)
+            notes, grouped = await past_by_block(blocks)
             if notes:
                 prompt += "\n\nPast incidents, background only:\n" + json.dumps(notes)
             else:
@@ -137,6 +145,8 @@ class Analyst(BaseAgent):
                 print(f"[analyst] model call failed, using fallback: {e}")
                 data = None
             reply = fix_reply(batch, data)
+            if reply["results"] and all(item["cause"] == "Not assessed." for item in reply["results"]):
+                print("[analyst] model reply had no usable causes, whole batch left unassessed")
             if reply["results"]:
                 hand_off({
                     "batch_id": reply["batch_id"],

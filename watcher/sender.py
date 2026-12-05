@@ -5,7 +5,8 @@
 import asyncio
 import json
 
-from a2a.client import create_client
+import httpx
+from a2a.client import ClientConfig, create_client
 from a2a.helpers import new_text_message, get_stream_response_text
 from a2a.types import SendMessageRequest, Role
 
@@ -16,6 +17,7 @@ class Analyst:
         self.wait = wait
         self.loop = asyncio.new_event_loop()
         self.client = None
+        self.http = None
 
     def send(self, batch):
         try:
@@ -25,8 +27,15 @@ class Analyst:
             raise
 
     async def _send(self, batch):
+        # The default HTTP client gives up after a few seconds of silence.
+        # The Analyst is still working then: Qdrant search, then the model call.
+        # Wait the full `wait` for a reply. A raised error is the only retry.
         if self.client is None:
-            self.client = await create_client(self.url)
+            self.http = httpx.AsyncClient(timeout=httpx.Timeout(self.wait, connect=30))
+            self.client = await create_client(
+                self.url,
+                client_config=ClientConfig(httpx_client=self.http),
+            )
         msg = new_text_message(json.dumps(batch), role=Role.ROLE_USER)
         answer = ""
         async for resp in self.client.send_message(SendMessageRequest(message=msg)):
@@ -39,6 +48,11 @@ class Analyst:
         if self.client is not None:
             try:
                 self.loop.run_until_complete(self.client.close())
+            except Exception:
+                pass
+        if self.http is not None:
+            try:
+                self.loop.run_until_complete(self.http.aclose())
             except Exception:
                 pass
         self.loop.close()

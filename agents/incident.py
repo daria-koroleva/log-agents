@@ -2,8 +2,8 @@
 # Aryan. Drafted in Cursor to match the watcher style.
 # Prompt: "Key every incident by block_id so Ahad can score it. Leave Qdrant to Student 5."
 
-import json
 import os
+import sys
 import re
 
 SEVERITIES = ("low", "medium", "high")
@@ -11,9 +11,11 @@ HDFS_TIME = re.compile(r"^(\d{2})(\d{2})(\d{2})\s+(\d{2})(\d{2})(\d{2})")
 ISO_TIME = re.compile(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})")
 
 # One record is one block. Ahad scores on block_id, so there is no batch row.
-# Student 5 replaces the two functions below with Qdrant. Until then they use this file.
+# memory/ is the repo root. uvicorn is started in agents/, so add the root first.
 # See INCIDENT_FORMAT.md.
-MOCK_PATH = os.path.join(os.path.dirname(__file__), "output", "incidents_mock.jsonl")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
 
 def check_incident(record):
@@ -89,48 +91,65 @@ def make_incident(block, description, similar=None):
     }
 
 
-def save_incident(record):
-    # Mock of the Qdrant upsert. Student 5 replaces this body.
-    # Return True only after the record is stored. Return False when check_incident fails.
+def hdfs_memory():
+    from memory import hdfs_shared_memory
+    return hdfs_shared_memory
+
+
+def save_incident(record, logs=None):
+    # HDFS goes to save_hdfs_incident. Return False when the record is invalid or the write fails.
     problems = check_incident(record)
     if problems:
         print("[incident] not saved: " + "; ".join(problems))
         return False
-    os.makedirs(os.path.dirname(MOCK_PATH), exist_ok=True)
-    with open(MOCK_PATH, "a", encoding="utf-8") as f:
-        f.write(json.dumps(record) + "\n")
-    print(f"[incident] mocked save {record.get('block_id')}")
+    if record.get("Source") != "hdfs":
+        print(f"[incident] {record.get('block_id')} is not hdfs, Qdrant store skipped")
+        return True
+    lines = [str(line) for line in (logs if logs is not None else []) if str(line).strip()]
+    if not lines:
+        print(f"[incident] {record.get('block_id')} has no log lines, Qdrant store skipped")
+        return False
+    try:
+        hdfs_memory().save_hdfs_incident(
+            block_id=record["block_id"],
+            logs=lines,
+            analysis=record["Description"],
+            severity=record["Severity"],
+        )
+    except Exception as e:
+        print(f"[incident] Qdrant save failed: {e}")
+        return False
+    print(f"[incident] saved {record.get('block_id')}")
     return True
 
 
-def search_incidents(block_ids, limit=3):
-    # Mock of the Qdrant search. Student 5 replaces this body.
-    # Return at most `limit` records for each block_id, newest first.
-    # Every record must pass check_incident. No hits: return [].
-    wanted = [str(block_id) for block_id in block_ids or [] if str(block_id).strip()]
-    if not wanted or not os.path.exists(MOCK_PATH):
+def search_incidents(logs, limit=3):
+    # One block's lines. find_similar_hdfs_incidents returns other incidents, not a block-id lookup.
+    # Every returned record passes check_incident. No hits: return [].
+    lines = [str(line) for line in logs or [] if str(line).strip()]
+    if not lines:
         return []
     try:
-        with open(MOCK_PATH, encoding="utf-8") as f:
-            lines = f.readlines()
-    except OSError as e:
-        print(f"[incident] mock search failed, continuing: {e}")
+        matches = hdfs_memory().find_similar_hdfs_incidents(lines, limit=limit)
+    except Exception as e:
+        print(f"[incident] Qdrant search failed, continuing: {e}")
         return []
-    found = {block_id: [] for block_id in wanted}
-    for line in reversed(lines):
-        if all(len(items) >= limit for items in found.values()):
-            break
-        try:
-            record = json.loads(line)
-        except json.JSONDecodeError:
+    records = []
+    for match in matches or []:
+        if not isinstance(match, dict):
             continue
-        block_id = str(record.get("block_id") or "") if isinstance(record, dict) else ""
-        if block_id not in found or len(found[block_id]) >= limit:
-            continue
+        severity = str(match.get("severity") or "").strip().lower()
+        if severity not in SEVERITIES:
+            severity = "medium"
+        record = {
+            "block_id": str(match.get("block_id") or ""),
+            "Source": "hdfs",
+            "Time": "",
+            "Severity": severity,
+            "Description": str(match.get("analysis") or "").strip(),
+            "similar_incidents": [],
+        }
         if check_incident(record):
             continue
-        found[block_id].append(record)
-    results = []
-    for block_id in wanted:
-        results.extend(found[block_id])
-    return results
+        records.append(record)
+    return records

@@ -2,7 +2,7 @@
 
 One report is one block. Ahad scores on `block_id`, so a batch is not a row. The same block in a later batch is a new report, because more lines may have arrived.
 
-Student 5 (Qdrant, `memory/`) stores and searches this shape. The agents do not open Qdrant. They call `save_incident` and `search_incidents` in [`incident.py`](incident.py). Student 5 replaces the body of those two functions. `check_incident` stays as it is.
+`save_incident` and `search_incidents` in [`incident.py`](incident.py) call `save_hdfs_incident` and `find_similar_hdfs_incidents` in `memory/hdfs_shared_memory.py`. `check_incident` stays as it is. The Qdrant collection is HDFS only.
 
 ## Fields
 
@@ -34,26 +34,25 @@ Student 5 (Qdrant, `memory/`) stores and searches this shape. The agents do not 
 
 `output/reports.jsonl` has one of these objects per line.
 
-## Functions Student 5 implements
+## Functions
 
-`save_incident(record) -> bool`
+`save_incident(record, logs) -> bool`
 
-- Run `check_incident(record)` first.
-- If the list is not empty, store nothing and return `False`.
-- Upsert the record in Qdrant. The lookup key is `block_id`. Keep more than one report for the same `block_id` when `Time` or `Description` differs. Return `True`.
+- Run `check_incident(record)` first. An invalid record is not stored and returns `False`.
+- An HDFS record calls `save_hdfs_incident(block_id, logs, analysis, severity)`. `analysis` is `Description`. `logs` are the block's lines.
+- A non-HDFS record is not sent to this collection. The report file is still written.
 
-`search_incidents(block_ids, limit=3) -> list`
+`search_incidents(logs, limit=3) -> list`
 
-- `block_ids` is a list of strings.
-- Return at most `limit` stored reports for each of those block ids, newest first.
-- Every returned report must pass `check_incident`.
-- No hits, or Qdrant down: return `[]`. Do not raise.
+- `logs` are one block's lines. The call is `find_similar_hdfs_incidents(logs, limit=limit)`.
+- Each hit is returned as a report: `analysis` becomes `Description`, `severity` becomes `Severity`.
+- Every returned report passes `check_incident`. No hits, or Qdrant down: return `[]`.
 
 `check_incident(record) -> list of strings`
 
-- Already written. An empty list means the report is valid. Use it in tests. Do not change the rules.
+- Already written. An empty list means the report is valid. Do not change the rules.
 
 ## What the agents do with it
 
-- The Analyst calls `search_incidents` with the block ids in the batch. Hits are background for the model, and they are copied onto `similar_incidents` for that block.
-- The Reporter writes one line per block to `output/reports.jsonl` and calls `save_incident` with the same object.
+- The Analyst calls `search_incidents` with each block's lines before the model call. Hits are background for the model, and they are copied onto `similar_incidents` for that block.
+- The Reporter writes one line per block to `output/reports.jsonl` and calls `save_incident` with the same object and that block's lines.

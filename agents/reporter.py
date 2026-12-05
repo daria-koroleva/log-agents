@@ -21,7 +21,7 @@ OUT = os.path.join(os.path.dirname(__file__), "output")
 
 INSTRUCTION = """You write one incident description per block_id.
 Use the severity, the cause, and the log lines.
-One or two sentences each. Do not merge blocks into a single paragraph.
+One sentence of at most 12 words. Do not merge blocks into a single paragraph.
 Reply with JSON only:
 {"results": [{"block_id": "...", "Description": "..."}]}
 Include every block_id in the input.
@@ -82,7 +82,11 @@ class Reporter(BaseAgent):
             save(record)
             records.append(record)
             try:
-                save_incident(record)
+                # Embedding and Qdrant run off this thread, so a stuck model cannot hold the request.
+                await asyncio.wait_for(
+                    asyncio.to_thread(save_incident, record, block.get("lines")),
+                    timeout=60,
+                )
             except Exception as e:
                 print(f"[reporter] save failed, report file kept: {e}")
         reply = json.dumps({"results": records})

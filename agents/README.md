@@ -1,59 +1,49 @@
 # Agents (Aryan)
 
-Two Google ADK agents on A2A. The Analyst rates each flagged block and answers the watcher. The Reporter writes one report per `block_id`, which is the id Ahad scores on. Qdrant save and search belong to Student 5. The record shape and the check are in `incident.py`.
+Two Google ADK agents on A2A. The Analyst rates each flagged block and answers the watcher. The Reporter writes one report per `block_id`, which is the id Ahad scores on. HDFS reports are saved in the Qdrant cluster and searched before the next model call. The record shape and the check are in `incident.py`.
 
 The watcher contract is unchanged: [`watcher/MESSAGE_FORMAT.md`](../watcher/MESSAGE_FORMAT.md).
 
-## Gemini key and ADK quickstart
+## Run
 
-From the log-agents folder, with the project venv active:
+From the repo root, with Docker Desktop running. Kafka is the `kafka/` compose file. Qdrant is three nodes:
+
+```
+docker compose -f infra/docker-compose.qdrant.yml up -d
+```
+
+That publishes `localhost:6333`, `localhost:6343`, and `localhost:6353`. Create the HDFS collection once:
+
+```
+python -m memory.hdfs_shared_memory
+```
+
+Copy `.env.example` to `.env` and set the key for the provider you use. The current pair is Groq and `qwen/qwen3.8-27b`. Leave `LLM_API_BASE` and `LLM_API_KEY` empty. `BATCH_SIZE` is 4 and `CALLS_PER_MIN` is 1 so one Analyst call and one Reporter call stay inside the output-token cap. Variable names are explained in `.env.example`.
+
+From the repo root, with the project venv active:
 
 ```
 pip install -r requirements.txt
 ```
 
-The repo-root `.env` is the switch (that file is not uploaded). `LLM_PROVIDER` is the host. `LLM_MODEL` is that host's model id. Leave `LLM_API_BASE` and `LLM_API_KEY` empty so they are not sent to every provider.
-
-Groq, the current choice:
+From this `agents` folder, start the Reporter, then the Analyst. Use the venv's Python so Qdrant and the embedding model import. Each is an ADK `BaseAgent` served by `to_a2a`.
 
 ```
-LLM_PROVIDER=groq
-LLM_MODEL=qwen/qwen3.8-27b
-GROQ_API_KEY=your-key
-```
-
-Self-hosted Ollama:
-
-```
-LLM_PROVIDER=ollama
-LLM_MODEL=llama3.2
-OLLAMA_API_BASE=http://localhost:11434
-```
-
-Gemini:
-
-```
-LLM_PROVIDER=gemini
-LLM_MODEL=gemini-2.5-flash
-GEMINI_API_KEY=your-key
-```
-
-From this `agents` folder, start the Reporter, then the Analyst. Each is an ADK `BaseAgent` served by `to_a2a`, same shape as `watcher/fake_analyst.py`.
-
-```
-uvicorn reporter:a2a_app --host localhost --port 8002
-uvicorn analyst:a2a_app --host localhost --port 8001
+..\venv\Scripts\python.exe -m uvicorn reporter:a2a_app --host localhost --port 8002
+..\venv\Scripts\python.exe -m uvicorn analyst:a2a_app --host localhost --port 8001
 ```
 
 Agent card: `http://localhost:8001/.well-known/agent-card.json`
 
-From `watcher/`:
+From `watcher/`, after the loader has filled `hdfs-logs`:
 
 ```
 python worker.py w1 --analyst http://localhost:8001
 ```
 
-OpenAI is `LLM_PROVIDER=openai` and `LLM_MODEL=gpt-4o-mini` with `OPENAI_API_KEY`. OpenRouter is `LLM_PROVIDER=openrouter` and `LLM_MODEL=google/gemini-2.5-flash` with `OPENROUTER_API_KEY`. Restart both agents after changing `.env`.
+Restart both agents after any `.env` change. A value already in the shell is not replaced.
+
+Other providers are in `.env.example`. OpenAI is `LLM_PROVIDER=openai` and `LLM_MODEL=gpt-4o-mini` with `OPENAI_API_KEY`. OpenRouter is `LLM_PROVIDER=openrouter` and `LLM_MODEL=google/gemini-2.5-flash` with `OPENROUTER_API_KEY`. Ollama is `LLM_PROVIDER=ollama` and `LLM_MODEL=llama3.2` with `OLLAMA_API_BASE`. Gemini is `LLM_PROVIDER=gemini` and `LLM_MODEL=gemini-2.5-flash` with `GEMINI_API_KEY`.
 
 ## Files
 
@@ -61,7 +51,7 @@ OpenAI is `LLM_PROVIDER=openai` and `LLM_MODEL=gpt-4o-mini` with `OPENAI_API_KEY
 - `reply.py` - makes sure every block_id has a valid severity and cause
 - `analyst.py` - Analyst, port 8001. Forwards the batch to the Reporter over A2A
 - `reporter.py` - Reporter, port 8002, one report per block in `output/reports.jsonl`
-- `incident.py` - record shape, `check_incident`, and the save/search hooks for Student 5
+- `incident.py` - record shape, `check_incident`, and the HDFS Qdrant save and search
 - `INCIDENT_FORMAT.md` - that contract
 - `test_reply.py` - checks the JSON shaping, no model call
 - `test_incident.py` - checks the incident record, no Qdrant
@@ -70,13 +60,15 @@ OpenAI is `LLM_PROVIDER=openai` and `LLM_MODEL=gpt-4o-mini` with `OPENAI_API_KEY
 
 ## Run in Docker
 
-From this folder. Docker Desktop must be running. Ollama on the host is reached at `host.docker.internal:11434`. For Gemini, set `LLM_MODEL` and `GEMINI_API_KEY` in the shell before this command.
+From this folder. Docker Desktop must be running. The image gets its model settings from the repo-root `.env`. Ollama on the host is reached at `host.docker.internal:11434`.
 
 ```
 docker compose up --build
 ```
 
 The watcher on the host still uses `http://localhost:8001`. Inside the compose network the Analyst calls the Reporter at `http://reporter:8002`.
+
+Start the agents on the host to use Qdrant. `memory/shared_memory.py` calls `localhost:6333`, `6343`, and `6353`. Inside a container, localhost is that container, so those calls do not reach the host cluster.
 
 ## What they send
 
@@ -98,12 +90,13 @@ The Reporter writes one JSON object per block, then calls `save_incident` with t
 - A failed model call still returns one result per block, severity `medium`, cause `Not assessed.`
 - The reply to the watcher is sent without waiting for the Reporter. If the Reporter is down, the Analyst prints that and the watcher still gets its JSON.
 - A failed past-incident search is ignored. The batch is judged on its own lines.
+- Search and save embed with `all-MiniLM-L6-v2` on a worker thread, and each wait is 60 seconds. A stuck embed does not hold the reply to the watcher. The model is loaded with one torch thread so `encode` cannot deadlock. See `memory/README.md`.
 - The Reporter still writes the paragraph if the model call fails, using the causes already in the message.
 - A record that fails `check_incident` is not passed to `save_incident`. The paragraph file is still written.
 
-## For Student 5
+## Qdrant
 
-`save_incident` and `search_incidents` in `incident.py` are the only Qdrant hooks. Replace their bodies. Keep `check_incident`. The field list is in `INCIDENT_FORMAT.md`.
+`save_incident` and `search_incidents` in `incident.py` call `save_hdfs_incident` and `find_similar_hdfs_incidents`. The collection is `hdfs_incidents`. Only an HDFS block (`blk_...`) is stored. Search runs on the block's log lines before the Analyst calls the model. The Reporter writes `output/reports.jsonl` first, then saves. A Qdrant error keeps that line and prints the failure. The field list is in `INCIDENT_FORMAT.md`. The cluster and the embedding lock are in `memory/README.md`.
 
 ```
 python test_incident.py
