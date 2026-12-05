@@ -72,7 +72,7 @@ Start the agents on the host to use Qdrant. `memory/shared_memory.py` calls `loc
 
 ## What they send
 
-The watcher sends one batch as JSON. The Analyst replies with one result per block: `block_id`, `severity` (`low`, `medium`, `high`), and `cause`.
+The watcher sends one batch as JSON. The Analyst replies with one result per block: `block_id`, `severity` (`low`, `medium`, `high`), and `cause`. Both messages are in [`docs/MESSAGE_FORMAT.md`](../docs/MESSAGE_FORMAT.md).
 
 The Analyst then sends the Reporter a separate A2A message. It adds `reasons` and `lines`, which the watcher reply does not include:
 
