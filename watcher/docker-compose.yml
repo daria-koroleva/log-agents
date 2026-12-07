@@ -1,0 +1,34 @@
+# docker-compose.yml - run 1 or more watchers next to our Kafka
+# Samuel Israel. First draft written with Claude (Anthropic), checked and run by me.
+#
+# start Kafka first (kafka/ folder), then from this folder:
+#   docker compose up --build --scale watcher=3
+# only one topic:
+#   TOPICS=hdfs-logs docker compose up --build --scale watcher=3
+# with the Analyst running on your laptop:
+#   ANALYST=http://host.docker.internal:8001 docker compose up --build
+
+services:
+  watcher:
+    build: .
+    environment:
+      TOPICS: ${TOPICS:-hdfs-logs,openstack-logs,zookeeper-logs}
+      ANALYST: ${ANALYST:-}
+    # each copy uses its container id as its name, so output files don't mix
+    command: >
+      sh -c 'exec python worker.py w-$$HOSTNAME
+      --server kafka-1:19092,kafka-2:19092,kafka-3:19092
+      --topics $$TOPICS
+      $${ANALYST:+--analyst $$ANALYST}'
+    volumes:
+      - ./output:/app/output
+    # Ctrl+C / docker stop sends this, so the watcher saves progress and leaves the group cleanly
+    stop_signal: SIGINT
+    networks:
+      - kafka
+
+# the network made by kafka/docker-compose.yml
+networks:
+  kafka:
+    name: kafka_default
+    external: true
