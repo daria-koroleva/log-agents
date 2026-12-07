@@ -27,6 +27,7 @@ The HDFS labels (`anomaly_label.csv`) are not in the repo, use your own copy fro
 
 ```
 python worker.py w1                                    # dry run, batches go to output/
+python worker.py w1 --topics hdfs-logs                 # one topic only (used for the scaling test)
 python worker.py w1 --analyst http://localhost:8001    # send to the Analyst
 uvicorn fake_analyst:a2a_app --host localhost --port 8001   # test Analyst
 ```
@@ -63,3 +64,4 @@ I used Claude (Anthropic) as a coding assistant. The design comes from our team 
 | Nov 29 | Drafted the watcher code and tests with Claude from our task sheet and the repo setup |
 | Nov 30 | Ran `score.py` on the sample: 63 of 313 problem blocks caught, 0 false alarms. Simple keywords only catch about 20%, rules need tuning |
 | Dec 1 | Ran `find_rules.py`, added "empty packet" and "deleting block" to the rule words. Score went from 63 to 90 of 313 caught (2 false alarms, 97.8% of flags real). Most missed blocks have no bad line, the problem is a missing step, so line rules cannot see them |
+| Dec 7 | Scaling test on hdfs-logs (6 partitions). 1 watcher: 100k lines at ~125k lines/sec, 92 flagged blocks. 3 watchers: 2 partitions each, 33,845 / 33,647 / 32,508 lines, 29 / 31 / 32 blocks, total exactly 100k and 92, so no loss and no duplicates. Stopping a watcher moved its partitions to the others. The watcher is not the bottleneck, the LLM is |
