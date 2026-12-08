@@ -7,6 +7,7 @@ data/*
 !data/README.md
 !data/hdfs_sample.log
 !data/idf_weights.json
+!data/anomaly_label.csv
 loghub/
 *.zip
 *.tar.gz
