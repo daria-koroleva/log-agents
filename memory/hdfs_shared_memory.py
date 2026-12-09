@@ -193,7 +193,8 @@ def find_similar_hdfs_incidents(
         cosine_threshold=COSINE_THRESHOLD,
         jaccard_threshold=JACCARD_THRESHOLD,
         limit=5,
-        candidate_limit=50):
+        candidate_limit=50,
+        consistency=1):
 
     """Retrieve similar HDFS incidents using hybrid similarity."""
 
@@ -231,7 +232,8 @@ def find_similar_hdfs_incidents(
             query_filter=query_filter,
             score_threshold=cosine_threshold,
             limit=candidate_limit,
-            with_payload=True
+            with_payload=True,
+            consistency=consistency
         )
 
     # Search Qdrant with automatic failover
