@@ -48,7 +48,8 @@ def main():
             print("\nBlock ID:", block_id)
 
             matches = memory.find_similar_hdfs_incidents(
-                block_logs[block_id]
+                block_logs[block_id],
+                consistency="quorum"
             )
 
             print("Candidates found:", len(matches))

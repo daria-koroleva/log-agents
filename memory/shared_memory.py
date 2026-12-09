@@ -148,26 +148,26 @@ def save_incident(incident, analysis, severity,
 def find_similar_incidents(
         incident,
         threshold=SIMILARITY_THRESHOLD,
-        limit=5):
+        limit=5,
+        consistency=1):
+
     """Search for similar incidents using automatic failover."""
 
-    # Generate the query embedding only once
     query_vector = generate_embedding(incident).tolist()
 
     def operation(client):
-
         return client.query_points(
             collection_name=COLLECTION_NAME,
             query=query_vector,
             score_threshold=threshold,
             limit=limit,
-            with_payload=True
+            with_payload=True,
+            consistency=consistency
         )
 
     response = execute_with_failover(operation)
 
     return response.points
-
 
 def count_incidents():
     """Count stored incidents using automatic failover."""
