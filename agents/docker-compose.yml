@@ -1,0 +1,34 @@
+# Both agents. The watcher on the host still uses http://localhost:8001.
+# Model and keys come from the repo-root .env. Rotate providers there.
+
+services:
+  reporter:
+    build:
+      context: ..
+      dockerfile: agents/Dockerfile
+    command: ["uvicorn", "reporter:a2a_app", "--host", "0.0.0.0", "--port", "8002"]
+    ports:
+      - "8002:8002"
+    env_file:
+      - ../.env
+    environment:
+      AGENT_HOST: reporter
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  analyst:
+    build:
+      context: ..
+      dockerfile: agents/Dockerfile
+    command: ["uvicorn", "analyst:a2a_app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "8001:8001"
+    env_file:
+      - ../.env
+    environment:
+      AGENT_HOST: localhost
+      REPORTER_URL: http://reporter:8002
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - reporter

@@ -1,0 +1,9 @@
+# Report paragraph: Analyst and Reporter (for Daria)
+
+---
+
+**Analyst and Reporter.** The Analyst and the Reporter are Google ADK agents exposed over A2A. The Analyst listens at http://localhost:8001. A watcher sends one JSON batch of up to 15 flagged log blocks. The Analyst asks the model for a severity (low, medium, or high) and a one-or-two-sentence cause for every block, then checks the reply so a missing block is still answered. That JSON goes back to the watcher. The Analyst also sends the results, with the original log lines, to the Reporter at http://localhost:8002, which writes one short incident paragraph for the batch. Both agents share one LiteLLM client, so the same code calls local Llama 3.2 or Gemini. A Gemini key goes in the repo-root .env as GEMINI_API_KEY, with LLM_MODEL=gemini/gemini-2.5-flash. If the model call fails, the Analyst still returns one medium result per block. The reply to the watcher does not wait on the Reporter, so a down or slow Reporter does not drop the watcher's answer. The message format with the watcher is the one in watcher/MESSAGE_FORMAT.md. Each saved report is one block, because Ahad scores on block_id. The fields are block_id, Source, Time, Severity, Description, and similar_incidents. The check function is check_incident in agents/incident.py. The Analyst calls search_incidents before it judges a batch and copies any hits onto similar_incidents. The Reporter calls save_incident with that same object. On the 100,000-line HDFS sample, with local Llama 3.2, the watcher flagged 63 blocks and the Reporter wrote one report per block to agents/output/reports.jsonl. Both agents also run as two Docker containers. The watcher on the host still uses localhost:8001, and the Analyst reaches the Reporter by its container name.
+
+---
+
+**Course topic:** agents over A2A, plus fault tolerance (the watcher still gets an answer when the model or the Reporter fails).
