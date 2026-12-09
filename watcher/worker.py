@@ -186,7 +186,7 @@ class Watcher:
                     del self.pending[b]
 
     def flush(self):
-        while self.pending:
+        while self.pending and self.can_call():
             before = len(self.pending)
             self.send(list(self.pending)[:BATCH_SIZE])
             if len(self.pending) == before:
