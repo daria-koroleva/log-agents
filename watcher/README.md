@@ -22,7 +22,7 @@ pip install -r requirements.txt
 pip install "google-adk[a2a]==2.15.1"
 ```
 
-The HDFS labels (`anomaly_label.csv`) are not in the repo, use your own copy from the Loghub download.
+The HDFS labels are in `data/anomaly_label.csv`.
 
 ## Run
 
@@ -46,8 +46,8 @@ docker exec kafka-1 /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server k
 ## Rules and scoring
 
 ```
-python find_rules.py ../data/hdfs_sample.log PATH/TO/anomaly_label.csv
-python score.py ../data/hdfs_sample.log PATH/TO/anomaly_label.csv
+python find_rules.py ../data/hdfs_sample.log ../data/anomaly_label.csv
+python score.py ../data/hdfs_sample.log ../data/anomaly_label.csv
 cat output/flagged_w*.txt | sort -u > output/flagged_all.txt    # for Ahad
 ```
 
