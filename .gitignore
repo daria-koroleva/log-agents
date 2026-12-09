@@ -22,6 +22,7 @@ venv/
 
 # Agent output: incident reports, not for the repo
 agents/output/
+watcher/output/
 
 # System files
 .DS_Store

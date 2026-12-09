@@ -11,6 +11,7 @@ Reads log lines from Kafka, flags suspicious ones with simple rules, groups them
 - `score.py` - checks flagged blocks against the HDFS labels
 - `find_rules.py` - shows which log patterns show up in problem blocks
 - `MESSAGE_FORMAT.md` - batch and reply format (with Aryan)
+- `Dockerfile`, `docker-compose.yml` - run watchers in Docker
 
 ## Setup
 
@@ -30,6 +31,8 @@ python worker.py w1                                    # dry run, batches go to 
 python worker.py w1 --topics hdfs-logs                 # one topic only (used for the scaling test)
 python worker.py w1 --analyst http://localhost:8001    # send to the Analyst
 uvicorn fake_analyst:a2a_app --host localhost --port 8001   # test Analyst
+docker compose up --build --scale watcher=3                    # 3 watchers in Docker (start kafka/ first)
+TOPICS=hdfs-logs docker compose up --build --scale watcher=3   # same, one topic only
 ```
 
 Start `w2`, `w3` in other terminals to share the work. Ctrl+C stops a watcher, the others take over its partitions.
@@ -59,9 +62,9 @@ cat output/flagged_w*.txt | sort -u > output/flagged_all.txt    # for Ahad
 
 I used Claude (Anthropic) as a coding assistant. The design comes from our team plan; I had Claude draft the first version of the code and tests, then I checked it and ran it on our sample.
 
-| Date | What |
-|---|---|
-| Nov 29 | Drafted the watcher code and tests with Claude from our task sheet and the repo setup |
-| Nov 30 | Ran `score.py` on the sample: 63 of 313 problem blocks caught, 0 false alarms. Simple keywords only catch about 20%, rules need tuning |
-| Dec 1 | Ran `find_rules.py`, added "empty packet" and "deleting block" to the rule words. Score went from 63 to 90 of 313 caught (2 false alarms, 97.8% of flags real). Most missed blocks have no bad line, the problem is a missing step, so line rules cannot see them |
-| Dec 7 | Scaling test on hdfs-logs (6 partitions). 1 watcher: 100k lines at ~125k lines/sec, 92 flagged blocks. 3 watchers: 2 partitions each, 33,845 / 33,647 / 32,508 lines, 29 / 31 / 32 blocks, total exactly 100k and 92, so no loss and no duplicates. Stopping a watcher moved its partitions to the others. The watcher is not the bottleneck, the LLM is |
+| Date   | What                                                                                                                                                                                                                                                                                                                                                     |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nov 29 | Drafted the watcher code and tests with Claude from our task sheet and the repo setup                                                                                                                                                                                                                                                                    |
+| Nov 30 | Ran `score.py` on the sample: 63 of 313 problem blocks caught, 0 false alarms. Simple keywords only catch about 20%, rules need tuning                                                                                                                                                                                                                   |
+| Dec 1  | Ran `find_rules.py`, added "empty packet" and "deleting block" to the rule words. Score went from 63 to 90 of 313 caught (2 false alarms, 97.8% of flags real). Most missed blocks have no bad line, the problem is a missing step, so line rules cannot see them                                                                                        |
+| Dec 7  | Scaling test on hdfs-logs (6 partitions). 1 watcher: 100k lines at ~125k lines/sec, 92 flagged blocks. 3 watchers: 2 partitions each, 33,845 / 33,647 / 32,508 lines, 29 / 31 / 32 blocks, total exactly 100k and 92, so no loss and no duplicates. Stopping a watcher moved its partitions to the others. The watcher is not the bottleneck, the LLM is |
