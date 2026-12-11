@@ -1,4 +1,4 @@
-
+import os
 from qdrant_client import QdrantClient, models
 from qdrant_client.http.exceptions import (
     ResponseHandlingException,
@@ -15,11 +15,11 @@ VECTOR_SIZE = 384
 SIMILARITY_THRESHOLD = 0.80
 
 # Available Qdrant endpoints
-NODES = [
-    "http://localhost:6333",
-    "http://localhost:6343",
-    "http://localhost:6353"
-]
+NODES =os.environ.get(
+   "QDRANT_NODES",
+   "http://localhost:6333,http://localhost:6343,http://localhost:6353",
+   ).split(",")
+
 
 
 def execute_with_failover(operation):
