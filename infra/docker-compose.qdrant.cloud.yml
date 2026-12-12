@@ -1,0 +1,14 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    container_name: qdrant
+    network_mode: host
+    environment:
+      QDRANT__CLUSTER__ENABLED: "true"
+      QDRANT__CLUSTER__P2P__PORT: "6335"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    command: ./qdrant ${BOOTSTRAP} --uri http://${MY_IP}:6335
+
+volumes:
+  qdrant_storage:
