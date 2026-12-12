@@ -6,7 +6,7 @@ import re
 
 # a line is suspicious if it contains one of these (case does not matter)
 # tune this list with find_rules.py and score.py
-WORDS = ["exception", "error", "fatal", "fail", "timeout", "refused", "warn", "empty packet", "deleting block"]
+WORDS = ["exception java", "exception in receiveblock", "exception writing block", "error", "fatal", "fail", "timeout", "timed out", "refused", "interrupted", "empty packet", "addstoredblock request received", "changing block file offset"]
 
 BLOCK = re.compile(r"blk_-?\d+")
 INSTANCE = re.compile(r"\[instance: ([0-9a-f-]{36})\]")
