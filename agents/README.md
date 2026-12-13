@@ -18,7 +18,11 @@ That publishes `localhost:6333`, `localhost:6343`, and `localhost:6353`. Create 
 python -m memory.hdfs_shared_memory
 ```
 
+<<<<<<< Updated upstream
 Copy `.env.example` to `.env` and set the key for the provider you use. The current pair is Groq and `qwen/qwen3.8-27b`. Leave `LLM_API_BASE` and `LLM_API_KEY` empty. `BATCH_SIZE` is 4 and `CALLS_PER_MIN` is 1 so one Analyst call and one Reporter call stay inside the output-token cap. Variable names are explained in `.env.example`.
+=======
+Copy `.env.example` to `.env` and set the key for the provider you use. The current pair is Groq and `qwen/qwen3.8-27b`. Leave `LLM_API_BASE` and `LLM_API_KEY` empty. Groq's output-token cap cuts a batch of 3 or 4 blocks mid-JSON, so `BATCH_SIZE` is 2 and `CALLS_PER_MIN` is 1. Variable names are explained in `.env.example`. The short course paragraph is `REPORT_PARAGRAPH.md` (PDF: `report_for_daria.pdf`).
+>>>>>>> Stashed changes
 
 From the repo root, with the project venv active:
 
@@ -53,10 +57,18 @@ Other providers are in `.env.example`. OpenAI is `LLM_PROVIDER=openai` and `LLM_
 - `reporter.py` - Reporter, port 8002, one report per block in `output/reports.jsonl`
 - `incident.py` - record shape, `check_incident`, and the HDFS Qdrant save and search
 - `INCIDENT_FORMAT.md` - that contract
+<<<<<<< Updated upstream
 - `test_reply.py` - checks the JSON shaping, no model call
 - `test_incident.py` - checks the incident record, no Qdrant
 - `Dockerfile`, `docker-compose.yml` - both agents in containers
 - `report_for_daria.pdf` - short report paragraph
+=======
+- `test_reply.py` - JSON shaping, severity fallback, provider join, token numbers; no model call
+- `test_incident.py` - incident record, mocked HDFS save/search; no live Qdrant
+- `REPORT_PARAGRAPH.md`, `report_for_daria.pdf` - short paragraph for Daria. Rebuild with `python make_report_pdf.py`
+- `DETAILED_REPORT.md`, `detailed_report.pdf`, `report-assets/` - detailed **agents flow** report (A2A sequence + architecture screenshots). Rebuild with `python make_detailed_report_pdf.py`
+- `Dockerfile`, `docker-compose.yml` - both agents in containers
+>>>>>>> Stashed changes
 
 ## Run in Docker
 
@@ -98,10 +110,26 @@ The Reporter writes one JSON object per block, then calls `save_incident` with t
 
 `save_incident` and `search_incidents` in `incident.py` call `save_hdfs_incident` and `find_similar_hdfs_incidents`. The collection is `hdfs_incidents`. Only an HDFS block (`blk_...`) is stored. Search runs on the block's log lines before the Analyst calls the model. The Reporter writes `output/reports.jsonl` first, then saves. A Qdrant error keeps that line and prints the failure. The field list is in `INCIDENT_FORMAT.md`. The cluster and the embedding lock are in `memory/README.md`.
 
+<<<<<<< Updated upstream
 ```
 python test_incident.py
 ```
 
+=======
+## Tests
+
+From this `agents` folder, with the project venv active. Neither test calls Groq or a live Qdrant node.
+
+```
+python test_reply.py
+python test_incident.py
+```
+
+`test_reply.py` checks fenced JSON parsing, one result per input `block_id`, bad severity → `medium`, empty cause → `Not assessed.`, and that `LLM_PROVIDER` + `LLM_MODEL` join for Groq, Ollama, and Gemini. `test_incident.py` checks `make_incident` / `check_incident`, HDFS-only save, empty logs rejected, and search mapping (`analysis` → `Description`).
+
+On Daria's end-to-end HDFS sample run (watcher + both agents + Groq), **69** blocks got a real assessment and **8** were left as `Not assessed.`
+
+>>>>>>> Stashed changes
 ## Output (not uploaded)
 
 - `output/reports.jsonl` - one report per block_id
