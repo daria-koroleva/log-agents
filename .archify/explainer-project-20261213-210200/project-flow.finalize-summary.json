@@ -6,14 +6,14 @@
   "type": "explainer",
   "quality": "showcase",
   "specification": {
-    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-205000\\candidate.archify.md",
-    "sha256": "1d943fb7953193fe336a1cee2ac8d788200dc60c0749d4069c72b8274cd84569",
-    "bytes": 11273
+    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-210200\\candidate.archify.md",
+    "sha256": "aaec5e0aef1eb03afa2402e8b371664d23b8fb2a2b7bc7d1fe0346db4ccb3bd9",
+    "bytes": 11265
   },
   "artifact": {
-    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-205000\\project-flow.html",
-    "sha256": "4df9e085f609f89f9d19dda2bcb87999bf183dbf09c06d2c47c9b35a1e5fbb96",
-    "bytes": 1643473
+    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-210200\\project-flow.html",
+    "sha256": "983855d4fe12f6ddaf47bdc39a140dd477efed2f7ac71b4ac3996983229f7b78",
+    "bytes": 1643456
   },
   "gates": {
     "validate": "pass",
@@ -28,8 +28,8 @@
     "truncated": false
   },
   "evidence": {
-    "receipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-205000\\project-flow.finalize.json",
-    "summaryReceipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-205000\\project-flow.finalize-summary.json"
+    "receipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-210200\\project-flow.finalize.json",
+    "summaryReceipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-210200\\project-flow.finalize-summary.json"
   },
   "update": {
     "status": "update_available",
@@ -45,7 +45,7 @@
     "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
   },
   "visualReview": "not-requested",
-  "durationMs": 6089,
+  "durationMs": 14027,
   "browserCheck": {
     "requested": false,
     "ran": false

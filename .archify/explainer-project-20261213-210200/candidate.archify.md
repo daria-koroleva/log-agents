@@ -1,6 +1,6 @@
 # How a log line moves through the whole project {#project}
 
-Samuel's report is the current score. The 13 phrases catch **11,140** of **16,838** labelled problems (**66.2%**), with **234** false alarms, so **97.9%** of the flags are real. On the sample, one watcher read **700,000** lines at about **130,000** lines per second and flagged **71** blocks.
+The 13 phrases catch **11,140** of **16,838** labelled problems (**66%**), and the other **5,698** were missed. Of the 11,374 flags, **234** are false alarms, so **97.9%** are real. On the sample, one watcher read **700,000** lines at about **130,000** lines per second and flagged **71** blocks.
 
 - Three watchers split one live load into 33,647, 33,845, and 32,508 lines, and flagged the same 71 blocks.
 - The first rules flagged 470,139 of 575,061 blocks on the full log, and only about 3% were real.
@@ -60,7 +60,7 @@ Daria owns Kafka and the loader. Samuel owns the watchers. Aryan owns the two ag
 | step-reporter | Reporter | Port `8002`. Runs in the background with `asyncio.create_task`. | system | reporter |
 | step-qdrant | Qdrant | Search before the model call, save after the file, for HDFS rows only. | system | qdrant |
 | step-reports | reports.jsonl | One row per `block_id`, written even if Qdrant fails. | system | reports |
-| step-score | score.py | Compares flagged ids with the labels. The report's full-log score is 11,140 of 16,838. | system | score |
+| step-score | score.py | Compares flagged ids with the labels. 11,140 caught (66%) and 5,698 missed. | system | score |
 
 ## How does one HDFS line move? {#line}
 
@@ -143,20 +143,20 @@ changing block file offset
 
 The watcher still keeps at most 20 lines per block, waits at most 30 seconds, and gives up after 3 tries. Batch size and calls per minute come from the environment.[](source:worker)
 
-```mermaid title="Watcher report, full HDFS log: 11,140 caught of 16,838"
+```mermaid title="Full HDFS log: 11,140 caught (66%), 5,698 missed"
 pie showData
     title Problem blocks
     "Caught" : 11140
-    "Missed" : 5708
+    "Missed" : 5698
 ```
 
-The watchers flag 11,374 blocks. 11,140 of those are labelled problems and 234 are false alarms. 11,140 / 11,374 is 97.9%. 11,140 plus 5,708 missed is 16,838.[](source:paragraph)
+11,140 plus 5,698 is 16,838, and 11,140 / 16,838 is 66%. The watchers flag 11,374 blocks: 11,140 labelled problems and 234 false alarms. 11,140 / 11,374 is 97.9%.[](source:paragraph)
 
 | Check in the report | Result |
 | --- | --- |
 | One watcher, sample loaded 7 times | 700,000 lines, about 130,000 lines/sec, 71 blocks |
 | Three watchers, one live load | 33,647 + 33,845 + 32,508 = 100,000 lines, same 71 blocks |
-| Full log, current phrases | 11,140 of 16,838 caught, 234 false alarms {good:97.9% real} |
+| Full log, current phrases | 11,140 caught (66%), 5,698 missed {good:97.9% of flags real} |
 | Full log, first rules | 470,139 of 575,061 flagged, about 3% real {bad:Too wide} |
 
 470,139 / 11,374 is about 41, so the new list sends about 41 times fewer blocks to the LLM. The three watchers now also run on the cloud VMs over the full dataset. A restarted watcher after a full run read 0 new lines.[](source:scaling)
