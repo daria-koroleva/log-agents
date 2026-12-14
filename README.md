@@ -13,7 +13,7 @@ A team of AI agents that reads logs from real distributed systems, finds problem
 | `kafka/` | Kafka cluster (3 brokers), topics, partition report | Daria |
 | `loader/` | Loader that sends log lines into Kafka | Daria |
 | `scripts/` | Download the data, make the sample | Daria |
-| `tests/` | Replication settings, broker failure test | Thomas |
+| `tests/` | Replication settings, broker failure test | Daria |
 | `watcher/` | Watchers that flag suspicious lines | Samuel |
 | `agents/` | Analyst and Reporter agents (ADK + A2A) | Aryan |
 | `memory/` | Qdrant cluster, save and search incidents | Ahad |
