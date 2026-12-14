@@ -25,7 +25,7 @@ A team of AI agents that reads logs from real distributed systems, finds problem
  
 ## Rules
  
-- Never upload API keys. Put your Gemini key in a file called `.env`
+- Never upload API keys. Put your Groq key in a file called `.env`
 - Never upload the full dataset. Only `data/hdfs_sample.log` goes in the repo
 - Work in your own folder
 - Always run `git pull` before you start working
