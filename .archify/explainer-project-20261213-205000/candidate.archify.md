@@ -1,13 +1,13 @@
 # How a log line moves through the whole project {#project}
 
-The current watcher list is **13** phrases in `rules.py`. On the full HDFS log they caught **11,140** of **16,838** problem blocks. The Dec 12 note calls that **66.2%**, and **97.9%** of the flags were real.
+Samuel's report is the current score. The 13 phrases catch **11,140** of **16,838** labelled problems (**66.2%**), with **234** false alarms, so **97.9%** of the flags are real. On the sample, one watcher read **700,000** lines at about **130,000** lines per second and flagged **71** blocks.
 
-- The same list on the 100,000-line sample caught 71 of 313, with 0 false alarms.
-- Dec 1 was a different list: 9 words, 90 of 313 caught, 2 false alarms.
-- The watcher reads `BATCH_SIZE` from the environment. If it is missing, the code uses 15.
-- Qdrant search and save go through `memory/shared_memory.py`.
+- Three watchers split one live load into 33,647, 33,845, and 32,508 lines, and flagged the same 71 blocks.
+- The first rules flagged 470,139 of 575,061 blocks on the full log, and only about 3% were real.
+- The new list sends about 41 times fewer blocks to the LLM.
+- A watcher commits its offsets only when no blocks are waiting to be sent.
 
-@answer scope="Team 2 · commit dbcfd4e · 13 phrases · full HDFS log"
+@answer scope="Watcher report · 13 phrases · full HDFS log"
 @meta locale=en quality_profile=showcase
 @source readme title="Team folders" path=README.md lines=9:24
 @source loader title="Loader file list" path=loader/loader.py lines=34:39
@@ -16,8 +16,8 @@ The current watcher list is **13** phrases in `rules.py`. On the full HDFS log t
 @source worker title="Watcher reads the batch from the environment" path=watcher/worker.py lines=51:53
 @source rules title="Current phrase list" path=watcher/rules.py lines=9:9
 @source score title="Score script" path=watcher/score.py lines=9:11
-@source watchnote title="Dec 12 full-log score" path=watcher/README.md lines=74:74
-@source oldnote title="Dec 1 score for the older list" path=watcher/README.md lines=69:69
+@source paragraph title="Watcher report paragraph" path=watcher/REPORT_PARAGRAPH.md lines=21:25
+@source scaling title="Watcher scaling test" path=watcher/REPORT_PARAGRAPH.md lines=15:19
 @source agentsnote title="Agents run notes" path=agents/README.md lines=7:41
 @source incident title="Qdrant save and search hooks" path=agents/incident.py lines=94:136
 @source report title="Agents flow report" path=agents/DETAILED_REPORT.md lines=152:171
@@ -60,7 +60,7 @@ Daria owns Kafka and the loader. Samuel owns the watchers. Aryan owns the two ag
 | step-reporter | Reporter | Port `8002`. Runs in the background with `asyncio.create_task`. | system | reporter |
 | step-qdrant | Qdrant | Search before the model call, save after the file, for HDFS rows only. | system | qdrant |
 | step-reports | reports.jsonl | One row per `block_id`, written even if Qdrant fails. | system | reports |
-| step-score | score.py | Offline. The Dec 12 full-log score is 11,140 of 16,838, with 234 false alarms. | system | score |
+| step-score | score.py | Compares flagged ids with the labels. The report's full-log score is 11,140 of 16,838. | system | score |
 
 ## How does one HDFS line move? {#line}
 
@@ -119,7 +119,7 @@ Kafka and the three topics come first. The loader can run once the topics exist.
 | run-load | Load sample | From `loader/`, `python loader.py`. Running it again sends the lines again. | run-order | load |
 | run-agents | Start agents | Reporter on `8002`, then Analyst on `8001`. Qdrant is a separate compose file. | run-order | agents |
 | run-watch | Run watchers | `python worker.py w1 --analyst http://localhost:8001`. Dry run omits `--analyst`. | run-order | watch |
-| run-grade | Score flags | `python score.py` needs the log and `anomaly_label.csv`. The Dec 12 note is the current score. | run-order | grade |
+| run-grade | Score flags | `score.py` compares the flagged-block file with the labels. The report uses that comparison. | run-order | grade |
 
 ## What did the rules catch? {#rules}
 
@@ -143,27 +143,23 @@ changing block file offset
 
 The watcher still keeps at most 20 lines per block, waits at most 30 seconds, and gives up after 3 tries. Batch size and calls per minute come from the environment.[](source:worker)
 
-```mermaid title="Full HDFS log, Dec 12 note: 11,140 caught of 16,838"
+```mermaid title="Watcher report, full HDFS log: 11,140 caught of 16,838"
 pie showData
     title Problem blocks
     "Caught" : 11140
     "Missed" : 5708
 ```
 
-| Log | Caught | False alarms | Flags that were real |
-| --- | --- | --- | --- |
-| Full HDFS log | 11,140 of 16,838 {good:66.2%} | 234 | 97.9% |
-| 100,000-line sample | 71 of 313 | 0 {good:None} | 100% |
+The watchers flag 11,374 blocks. 11,140 of those are labelled problems and 234 are false alarms. 11,140 / 11,374 is 97.9%. 11,140 plus 5,708 missed is 16,838.[](source:paragraph)
 
-11,140 plus 234 is 11,374 flags. 11,140 / 11,374 is 97.9%. 11,140 plus 5,708 missed is 16,838.[](source:watchnote)
+| Check in the report | Result |
+| --- | --- |
+| One watcher, sample loaded 7 times | 700,000 lines, about 130,000 lines/sec, 71 blocks |
+| Three watchers, one live load | 33,647 + 33,845 + 32,508 = 100,000 lines, same 71 blocks |
+| Full log, current phrases | 11,140 of 16,838 caught, 234 false alarms {good:97.9% real} |
+| Full log, first rules | 470,139 of 575,061 flagged, about 3% real {bad:Too wide} |
 
-| Earlier list | Caught | False alarms |
-| --- | --- | --- |
-| Nov 30 | 63 of 313 | 0 |
-| Dec 1 | 90 of 313 | 2 |
-
-@callout id=old-paragraph level=warning title="One paragraph still has the old list"
-`watcher/REPORT_PARAGRAPH.md` still says nine words and 90 of 313. The code and the Dec 12 note do not. Use the 13 phrases and the full-log score.[](source:oldnote)
+470,139 / 11,374 is about 41, so the new list sends about 41 times fewer blocks to the LLM. The three watchers now also run on the cloud VMs over the full dataset. A restarted watcher after a full run read 0 new lines.[](source:scaling)
 
 ## What do the agents add? {#agents}
 
