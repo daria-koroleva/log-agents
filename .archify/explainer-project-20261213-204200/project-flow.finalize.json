@@ -5,16 +5,16 @@
   "status": "pass",
   "type": "explainer",
   "quality": "showcase",
-  "startedAt": "2026-12-13T22:23:33.114Z",
+  "startedAt": "2026-12-14T01:40:31.027Z",
   "specification": {
-    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\candidate.archify.md",
-    "sha256": "acd1b5ad1d26c12fc1bc234892026457d5104808ddfeb2078def92a1db85911f",
-    "bytes": 10662
+    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\candidate.archify.md",
+    "sha256": "f2043484b58ecb988a22eecf400202ea2f07569b8698983ab0c041ee0839a6f0",
+    "bytes": 11006
   },
   "artifact": {
-    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\project-flow.html",
-    "sha256": "3cb0413b296f8038635535d633c3e1df976a4dd4dd21650ce129a0f3053705b7",
-    "bytes": 1599118
+    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\project-flow.html",
+    "sha256": "61287100d9327a419fd3791c34c110ef21b9bb6c228ffa9d2454662594e51be8",
+    "bytes": 1645366
   },
   "stages": {
     "browser-check": {
@@ -31,8 +31,8 @@
         "C:\\Users\\patel\\.agents\\skills\\archify\\bin\\archify.mjs",
         "deliver",
         "explainer",
-        "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\candidate.archify.md",
-        "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\project-flow.html",
+        "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\candidate.archify.md",
+        "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\project-flow.html",
         "--quality",
         "showcase",
         "--repo-root",
@@ -44,8 +44,8 @@
         "ok": true,
         "command": "validate",
         "specification": {
-          "sha256": "acd1b5ad1d26c12fc1bc234892026457d5104808ddfeb2078def92a1db85911f",
-          "bytes": 10662
+          "sha256": "f2043484b58ecb988a22eecf400202ea2f07569b8698983ab0c041ee0839a6f0",
+          "bytes": 11006
         },
         "validation": {
           "checksPassed": 4,
@@ -60,14 +60,14 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 6273,
+      "durationMs": 3957,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "C:\\Users\\patel\\.agents\\skills\\archify\\bin\\archify.mjs",
         "deliver",
         "explainer",
-        "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\candidate.archify.md",
-        "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\project-flow.html",
+        "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\candidate.archify.md",
+        "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\project-flow.html",
         "--quality",
         "showcase",
         "--repo-root",
@@ -76,20 +76,20 @@
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "0d5a22ec-fcbd-49a0-b194-ab3874b0f839",
+        "receiptId": "1076868f-7f17-4a83-abe3-fe34a5231562",
         "ok": true,
         "command": "deliver",
         "type": "explainer",
-        "input": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\candidate.archify.md",
-        "output": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\project-flow.html",
+        "input": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\candidate.archify.md",
+        "output": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\project-flow.html",
         "explainer": {
-          "preparedSha256": "187f111c72c149811a301282139e6a74672ba93c2b24f109c606e5e5ff7427fb",
+          "preparedSha256": "29838d91906501fa2a32577c7b7e875ec5eab803f1d941a3c36063d65d101abf",
           "dependencies": [
             {
               "kind": "repository",
               "id": "readme",
               "path": "README.md",
-              "revision": "712c17db672cc8ea33185d6c36550a2f57ba4ca2",
+              "revision": "dbcfd4e6b0999727679e582d081cdaabdae5438e",
               "sha256": "ea203921a481dee6aff0f52bf7eca670e9cd84996830a39a23dd5fe1e41d5068",
               "bytes": 1337
             },
@@ -97,7 +97,7 @@
               "kind": "repository",
               "id": "loader",
               "path": "loader/loader.py",
-              "revision": "712c17db672cc8ea33185d6c36550a2f57ba4ca2",
+              "revision": "dbcfd4e6b0999727679e582d081cdaabdae5438e",
               "sha256": "d89aed947123bb4c1bf8c5cbb27d2a857fac41b35e8efdd1bb60ee4f159c8df9",
               "bytes": 1384
             },
@@ -105,7 +105,7 @@
               "kind": "repository",
               "id": "kafka",
               "path": "kafka/README.md",
-              "revision": "712c17db672cc8ea33185d6c36550a2f57ba4ca2",
+              "revision": "dbcfd4e6b0999727679e582d081cdaabdae5438e",
               "sha256": "a0389a786d58d5a324b1fe6b3174cf6ad2ebdf3cc2c1216cf8f5ca5cefd53384",
               "bytes": 1156
             },
@@ -113,23 +113,23 @@
               "kind": "repository",
               "id": "worker",
               "path": "watcher/worker.py",
-              "revision": "712c17db672cc8ea33185d6c36550a2f57ba4ca2",
-              "sha256": "097578db1a89396e63087d5743abe07a8f1b49d21972bde93345964a5ac7bbfd",
-              "bytes": 7923
+              "revision": "dbcfd4e6b0999727679e582d081cdaabdae5438e",
+              "sha256": "cb39c8ff2849cc594ce53be30d32de528e7061dc26dcff23c249d9ce1ceff897",
+              "bytes": 8945
             },
             {
               "kind": "repository",
               "id": "rules",
               "path": "watcher/rules.py",
-              "revision": "712c17db672cc8ea33185d6c36550a2f57ba4ca2",
-              "sha256": "3da18fc58d251bc3832c75c4012c012a9f6f3ac8d56777d52ea8afc3b140cf7c",
-              "bytes": 1142
+              "revision": "dbcfd4e6b0999727679e582d081cdaabdae5438e",
+              "sha256": "8ba3815ed3e45d3b4e366481b36b081b71cb4308300adbd93fecd9c179118b52",
+              "bytes": 1270
             },
             {
               "kind": "repository",
               "id": "score",
               "path": "watcher/score.py",
-              "revision": "712c17db672cc8ea33185d6c36550a2f57ba4ca2",
+              "revision": "dbcfd4e6b0999727679e582d081cdaabdae5438e",
               "sha256": "230a89258eebd23c89b870e947e8ab774fe39b8d3f9893c860662500d2a089e5",
               "bytes": 1699
             },
@@ -137,9 +137,41 @@
               "kind": "repository",
               "id": "watchnote",
               "path": "watcher/README.md",
-              "revision": "712c17db672cc8ea33185d6c36550a2f57ba4ca2",
-              "sha256": "b3eac03fd33d8dad9e6d596db663cdfa85951c9114729e2835d1969e4af04dee",
-              "bytes": 2681
+              "revision": "dbcfd4e6b0999727679e582d081cdaabdae5438e",
+              "sha256": "a9ddae4ab2f51a567aa3efd07537045c1ff576a54150791470e87c8459f963b3",
+              "bytes": 6321
+            },
+            {
+              "kind": "repository",
+              "id": "oldnote",
+              "path": "watcher/README.md",
+              "revision": "dbcfd4e6b0999727679e582d081cdaabdae5438e",
+              "sha256": "a9ddae4ab2f51a567aa3efd07537045c1ff576a54150791470e87c8459f963b3",
+              "bytes": 6321
+            },
+            {
+              "kind": "repository",
+              "id": "agentsnote",
+              "path": "agents/README.md",
+              "revision": "dbcfd4e6b0999727679e582d081cdaabdae5438e",
+              "sha256": "a99f775d7cdb8ecce25a6f27cb9c776b17c87a6a0d4f283f6befa3e3daf2e13e",
+              "bytes": 7648
+            },
+            {
+              "kind": "repository",
+              "id": "incident",
+              "path": "agents/incident.py",
+              "revision": "dbcfd4e6b0999727679e582d081cdaabdae5438e",
+              "sha256": "84d6884f712dd6ec7fe4244fe655a260e661f6da7b3edb229e51483c57299ee0",
+              "bytes": 5431
+            },
+            {
+              "kind": "repository",
+              "id": "report",
+              "path": "agents/DETAILED_REPORT.md",
+              "revision": "dbcfd4e6b0999727679e582d081cdaabdae5438e",
+              "sha256": "e0a8cba70623bcb9429ed3ff6fa48bbded80d2619167fa797115daa9e84a5aad",
+              "bytes": 5765
             },
             {
               "kind": "diagram-spec",
@@ -165,12 +197,12 @@
           ]
         },
         "specification": {
-          "sha256": "acd1b5ad1d26c12fc1bc234892026457d5104808ddfeb2078def92a1db85911f",
-          "bytes": 10662
+          "sha256": "f2043484b58ecb988a22eecf400202ea2f07569b8698983ab0c041ee0839a6f0",
+          "bytes": 11006
         },
         "artifact": {
-          "sha256": "3cb0413b296f8038635535d633c3e1df976a4dd4dd21650ce129a0f3053705b7",
-          "bytes": 1599118
+          "sha256": "61287100d9327a419fd3791c34c110ef21b9bb6c228ffa9d2454662594e51be8",
+          "bytes": 1645366
         },
         "validation": {
           "checksPassed": 4,
@@ -201,28 +233,28 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 3305,
+      "durationMs": 2082,
       "command": [
         "C:\\Program Files\\nodejs\\node.exe",
         "C:\\Users\\patel\\.agents\\skills\\archify\\bin\\archify.mjs",
         "check",
-        "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\project-flow.html",
+        "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\project-flow.html",
         "--require-provenance"
       ],
       "receipt": {
         "ok": true,
-        "file": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\project-flow.html",
+        "file": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\project-flow.html",
         "family": "explainer",
         "artifact": {
-          "sha256": "3cb0413b296f8038635535d633c3e1df976a4dd4dd21650ce129a0f3053705b7",
-          "bytes": 1599118
+          "sha256": "61287100d9327a419fd3791c34c110ef21b9bb6c228ffa9d2454662594e51be8",
+          "bytes": 1645366
         },
         "checks": [
           {
             "name": "explainer_structure",
             "ok": true,
             "details": [
-              "125 unique DOM IDs"
+              "130 unique DOM IDs"
             ]
           },
           {
@@ -234,7 +266,7 @@
             "name": "explainer_dependencies",
             "ok": true,
             "details": [
-              "10 frozen dependencies"
+              "14 frozen dependencies"
             ]
           },
           {
@@ -261,7 +293,7 @@
               "id": "system",
               "receipt": {
                 "ok": true,
-                "file": "C:\\Users\\patel\\AppData\\Local\\Temp\\archify-explainer-check-0d6lDU\\child.html",
+                "file": "C:\\Users\\patel\\AppData\\Local\\Temp\\archify-explainer-check-poDf2J\\child.html",
                 "artifact": {
                   "sha256": "95e3e34ab0f3dd5b39781f0c584f3a5ac9f4f4895199353e9f2672d821594408",
                   "bytes": 946809
@@ -443,7 +475,7 @@
               "id": "line-path",
               "receipt": {
                 "ok": true,
-                "file": "C:\\Users\\patel\\AppData\\Local\\Temp\\archify-explainer-check-qp5FWp\\child.html",
+                "file": "C:\\Users\\patel\\AppData\\Local\\Temp\\archify-explainer-check-2O6Gfi\\child.html",
                 "artifact": {
                   "sha256": "b50e577862d701e12d040ec7e9651a1a382afc00131c73cb3d77dc4b2300039a",
                   "bytes": 932492
@@ -582,7 +614,7 @@
               "id": "run-order",
               "receipt": {
                 "ok": true,
-                "file": "C:\\Users\\patel\\AppData\\Local\\Temp\\archify-explainer-check-NksQLt\\child.html",
+                "file": "C:\\Users\\patel\\AppData\\Local\\Temp\\archify-explainer-check-X5JUrU\\child.html",
                 "artifact": {
                   "sha256": "d696ad40ce5644c86a0217c41981f0e6a50c1e58d111e44cd4f46fa45adb1e9e",
                   "bytes": 932254
@@ -709,7 +741,7 @@
         },
         "diagnostics": [],
         "provenance": "current",
-        "deliveryReceiptId": "0d5a22ec-fcbd-49a0-b194-ab3874b0f839"
+        "deliveryReceiptId": "1076868f-7f17-4a83-abe3-fe34a5231562"
       }
     }
   },
@@ -719,12 +751,12 @@
   },
   "diagnostics": [],
   "evidence": {
-    "receipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\project-flow.finalize.json",
-    "summaryReceipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\project-flow.finalize-summary.json"
+    "receipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\project-flow.finalize.json",
+    "summaryReceipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\project-flow.finalize-summary.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-12-13T22:23:45.559Z",
-  "durationMs": 12445,
+  "finishedAt": "2026-12-14T01:40:38.194Z",
+  "durationMs": 7167,
   "update": {
     "status": "update_available",
     "installedVersion": "3.3.4",

@@ -23,10 +23,9 @@ venv/
 
 # Agent output: incident reports, not for the repo
 agents/output/
+agents/report-assets
 watcher/output/
 
 # System files
 .DS_Store
 Thumbs.db
-
-.archify

@@ -1,22 +1,23 @@
 # How a log line moves through the whole project {#project}
 
-A log line goes into Kafka, a watcher flags it, and the Analyst answers before the Reporter saves it. On the reported HDFS sample, keyword rules caught **90** of **313** labelled problems. This page is the whole repo, including that agent step.
+The current watcher list is **13** phrases in `rules.py`. On the full HDFS log they caught **11,140** of **16,838** problem blocks. The Dec 12 note calls that **66.2%**, and **97.9%** of the flags were real.
 
-- The loader writes `hdfs-logs` and uses the block id as the Kafka key.
-- Watchers in group `watchers` flag nine keywords and POST batches to port `8001`.
-- The Analyst replies at once. The Reporter on `8002` appends `reports.jsonl` and tries Qdrant.
-- `score.py` compares flagged block ids with `anomaly_label.csv`.
+- The same list on the 100,000-line sample caught 71 of 313, with 0 false alarms.
+- Dec 1 was a different list: 9 words, 90 of 313 caught, 2 false alarms.
+- The watcher reads `BATCH_SIZE` from the environment. If it is missing, the code uses 15.
+- Qdrant search and save go through `memory/shared_memory.py`.
 
-@answer scope="Team 2 · HDFS sample · Kafka · watchers · A2A · Groq"
+@answer scope="Team 2 · commit dbcfd4e · 13 phrases · full HDFS log"
 @meta locale=en quality_profile=showcase
 @source readme title="Team folders" path=README.md lines=9:24
 @source loader title="Loader file list" path=loader/loader.py lines=34:39
 @source parse title="Block id from a line" path=loader/parse.py lines=1:6
 @source kafka title="Topic create commands" path=kafka/README.md lines=25:36
-@source worker title="Watcher batch constants" path=watcher/worker.py lines=12:21
-@source rules title="Keyword rules and grouping" path=watcher/rules.py lines=8:35
+@source worker title="Watcher reads the batch from the environment" path=watcher/worker.py lines=51:53
+@source rules title="Current phrase list" path=watcher/rules.py lines=9:9
 @source score title="Score script" path=watcher/score.py lines=9:11
-@source watchnote title="Watcher score notes" path=watcher/README.md lines=61:65
+@source watchnote title="Dec 12 full-log score" path=watcher/README.md lines=74:74
+@source oldnote title="Dec 1 score for the older list" path=watcher/README.md lines=69:69
 @source agentsnote title="Agents run notes" path=agents/README.md lines=7:41
 @source incident title="Qdrant save and search hooks" path=agents/incident.py lines=94:136
 @source report title="Agents flow report" path=agents/DETAILED_REPORT.md lines=152:171
@@ -53,13 +54,13 @@ Daria owns Kafka and the loader. Samuel owns the watchers. Aryan owns the two ag
 | step-sample | HDFS sample | `data/hdfs_sample.log`. The parse check read 100,000 lines, and every line had a block id. | system | sample |
 | step-loader | Loader | Sends that file to `hdfs-logs`. A missing OpenStack or Zookeeper file is skipped. | system | loader |
 | step-kafka | Kafka | Three brokers on `localhost:29092`, `39092`, and `49092`. | system | kafka |
-| step-watchers | Watchers | One consumer group, `watchers`. Several workers can share the partitions. | system | watchers |
+| step-watchers | Watchers | Group `watchers`. A line matches one of 13 phrases, then the batch goes to the Analyst. | system | watchers |
 | step-analyst | Analyst | Port `8001`. Rates each block, then returns severity and a short cause. | system | analyst |
 | step-groq | Groq | Model `qwen/qwen3.8-27b` for both agents. | system | groq |
 | step-reporter | Reporter | Port `8002`. Runs in the background with `asyncio.create_task`. | system | reporter |
 | step-qdrant | Qdrant | Search before the model call, save after the file, for HDFS rows only. | system | qdrant |
 | step-reports | reports.jsonl | One row per `block_id`, written even if Qdrant fails. | system | reports |
-| step-score | score.py | Offline. Compares flagged ids with the HDFS label file. | system | score |
+| step-score | score.py | Offline. The Dec 12 full-log score is 11,140 of 16,838, with 234 false alarms. | system | score |
 
 ## How does one HDFS line move? {#line}
 
@@ -87,7 +88,7 @@ The loader keys the Kafka record with the block id. The watcher does not call th
 @steps id=line-steps
 | line-load | Loader | `extract_block_id` takes the first `blk_` word and strips `.,:;`. | line-path | loader |
 | line-kafka | Kafka | Topic `hdfs-logs`. OpenStack and Zookeeper use the other two topics and no key. | line-path | kafka |
-| line-watch | Watcher | A keyword hit groups the line by block id, instance id, or `topic:pN`. | line-path | watcher |
+| line-watch | Watcher | A phrase hit groups the line by block id, instance id, or `topic:pN`. | line-path | watcher |
 | line-analyst | Analyst | One Groq call for the batch. The watcher waits only for this reply. | line-path | analyst |
 | line-qdrant | Qdrant | `find_similar_hdfs_incidents`, then later `save_hdfs_incident`. | line-path | qdrant |
 | line-reporter | Reporter | Asks Groq for a Description, appends the row, then tries the save. | line-path | reporter |
@@ -118,43 +119,65 @@ Kafka and the three topics come first. The loader can run once the topics exist.
 | run-load | Load sample | From `loader/`, `python loader.py`. Running it again sends the lines again. | run-order | load |
 | run-agents | Start agents | Reporter on `8002`, then Analyst on `8001`. Qdrant is a separate compose file. | run-order | agents |
 | run-watch | Run watchers | `python worker.py w1 --analyst http://localhost:8001`. Dry run omits `--analyst`. | run-order | watch |
-| run-grade | Score flags | `python score.py` needs the log and `anomaly_label.csv`. That csv is not in the repo. | run-order | grade |
+| run-grade | Score flags | `python score.py` needs the log and `anomaly_label.csv`. The Dec 12 note is the current score. | run-order | grade |
 
 ## What did the rules catch? {#rules}
 
-A line is flagged when it contains one of nine words, ignoring case: `exception`, `error`, `fatal`, `fail`, `timeout`, `refused`, `warn`, `empty packet`, `deleting block`.[](source:rules)
+A line is flagged when it contains one of the 13 phrases in `rules.py`, ignoring case. Plain `exception`, `warn`, and `deleting block` are not in this list. They matched normal HDFS lines.[](source:rules)
 
-The watcher keeps at most 20 lines per block. It sends when 15 blocks are waiting, or after 30 seconds. It allows 10 Analyst calls a minute, and drops a block after 3 tries. Those four numbers are constants in `worker.py`.[](source:worker)
-
-```mermaid title="Labelled HDFS problems the rules caught, as written in the watcher notes"
-pie showData
-    title Caught vs missed of 313
-    "Caught" : 90
-    "Missed" : 223
+```text title="13 phrases in rules.py"
+exception java
+exception in receiveblock
+exception writing block
+error
+fatal
+fail
+timeout
+timed out
+refused
+interrupted
+empty packet
+addstoredblock request received
+changing block file offset
 ```
 
-| Date in the notes | Caught | False alarms |
+The watcher still keeps at most 20 lines per block, waits at most 30 seconds, and gives up after 3 tries. Batch size and calls per minute come from the environment.[](source:worker)
+
+```mermaid title="Full HDFS log, Dec 12 note: 11,140 caught of 16,838"
+pie showData
+    title Problem blocks
+    "Caught" : 11140
+    "Missed" : 5708
+```
+
+| Log | Caught | False alarms | Flags that were real |
+| --- | --- | --- | --- |
+| Full HDFS log | 11,140 of 16,838 {good:66.2%} | 234 | 97.9% |
+| 100,000-line sample | 71 of 313 | 0 {good:None} | 100% |
+
+11,140 plus 234 is 11,374 flags. 11,140 / 11,374 is 97.9%. 11,140 plus 5,708 missed is 16,838.[](source:watchnote)
+
+| Earlier list | Caught | False alarms |
 | --- | --- | --- |
 | Nov 30 | 63 of 313 | 0 |
-| Dec 1 | 90 of 313 {good:Two rules added} | 2 |
+| Dec 1 | 90 of 313 | 2 |
 
-Dec 1 also says 97.8% of flags were real. Most missed blocks have no bad line. The problem is a missing step, so a keyword rule cannot see it.[](source:watchnote)
-
-`python test_parse.py` was run from `loader/` on 13 Dec 2026. It printed `Lines checked: 100000` and `Lines without a block ID: 0`.
+@callout id=old-paragraph level=warning title="One paragraph still has the old list"
+`watcher/REPORT_PARAGRAPH.md` still says nine words and 90 of 313. The code and the Dec 12 note do not. Use the 13 phrases and the full-log score.[](source:oldnote)
 
 ## What do the agents add? {#agents}
 
 The watcher contract stays the same. The Analyst adds severity and a cause of at most 12 words. The Reporter adds a Description and one saved row per `block_id`, which is what Ahad scores on.[](source:agentsnote)
 
-Three batch settings exist, and the watcher code does not read `.env` for them.
+`worker.py` reads `BATCH_SIZE` and `CALLS_PER_MIN` from the environment. A missing or invalid number falls back to 15 blocks and 10 calls a minute.[](source:worker)
 
 | Where it is written | Blocks per batch | Calls per minute |
 | --- | --- | --- |
-| `watcher/worker.py` | 15 {caution:What the code sends} | 10 |
-| `.env.example` | 4 | 1 |
-| Agents HDFS report | 2 {good:Used on that run} | 1 |
+| Code fallback | 15 {caution:Only if unset} | 10 |
+| Latest commit example | 2 {good:Commit efa3827} | 1 |
+| `docs/MESSAGE_FORMAT.md` | 4 | 1 |
 
-The example env file says the watcher reads `BATCH_SIZE`. `worker.py` uses its own constants instead. A batch of 3 or 4 blocks often cuts the Analyst JSON, and every block in that batch becomes `Not assessed.`
+A batch of 3 or 4 blocks often cuts the Analyst JSON, and every block in that batch becomes `Not assessed.` The agents HDFS run used batch size 2.
 
 | Agents HDFS outcome | Count |
 | --- | --- |
@@ -168,12 +191,11 @@ incident checks passed
 
 `test_reply.py` covers JSON shaping with no model call. `test_incident.py` covers the record shape with Qdrant mocked. The full agents writeup is `agents/DETAILED_REPORT.md`. That file was left as it is.[](source:report)
 
-## What is missing from this tree? {#gaps}
+## Where does Qdrant live now? {#gaps}
 
-The agents call `memory.hdfs_shared_memory` for search and save. This tree has `memory/embeddings.py` and the memory notes, and it does not contain `hdfs_shared_memory.py`. A failed search returns no similar incidents. A failed save keeps the `reports.jsonl` line.[](source:incident)
+Search and save import `memory.hdfs_shared_memory`, which calls `execute_with_failover` in `memory/shared_memory.py`. The nodes default to `localhost:6333`, `6343`, and `6353`. A failed search returns no similar incidents. A failed save keeps the `reports.jsonl` line.[](source:incident)
 
-@callout id=stubs level=note title="Folders that are notes only"
-`scoring/`, `tests/`, `infra/`, `results/`, and `scripts/` each contain a README and no program. The scorer that exists is `watcher/score.py`. `agents/README.md` names `infra/docker-compose.qdrant.yml`, and that file is not in the tree. `docs/README.md` names a memory note that is also absent. The watcher scaling paragraph still has blank speed numbers.
+The local cluster file is `infra/docker-compose.qdrant.yml`. A cloud file is `infra/docker-compose.qdrant.cloud.yml`. `scoring/evaluation.py` scores predicted block ids against `data/anomaly_label.csv`.
 
 ## What can you re-run? {#rerun}
 

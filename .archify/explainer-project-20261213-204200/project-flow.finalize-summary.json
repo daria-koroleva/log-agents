@@ -6,14 +6,14 @@
   "type": "explainer",
   "quality": "showcase",
   "specification": {
-    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\candidate.archify.md",
-    "sha256": "acd1b5ad1d26c12fc1bc234892026457d5104808ddfeb2078def92a1db85911f",
-    "bytes": 10662
+    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\candidate.archify.md",
+    "sha256": "f2043484b58ecb988a22eecf400202ea2f07569b8698983ab0c041ee0839a6f0",
+    "bytes": 11006
   },
   "artifact": {
-    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\project-flow.html",
-    "sha256": "3cb0413b296f8038635535d633c3e1df976a4dd4dd21650ce129a0f3053705b7",
-    "bytes": 1599118
+    "path": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\project-flow.html",
+    "sha256": "61287100d9327a419fd3791c34c110ef21b9bb6c228ffa9d2454662594e51be8",
+    "bytes": 1645366
   },
   "gates": {
     "validate": "pass",
@@ -28,8 +28,8 @@
     "truncated": false
   },
   "evidence": {
-    "receipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\project-flow.finalize.json",
-    "summaryReceipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-172800\\project-flow.finalize-summary.json"
+    "receipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\project-flow.finalize.json",
+    "summaryReceipt": "C:\\Users\\patel\\Desktop\\Aryan\\Projects\\log-agents\\.archify\\explainer-project-20261213-204200\\project-flow.finalize-summary.json"
   },
   "update": {
     "status": "update_available",
@@ -45,7 +45,7 @@
     "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
   },
   "visualReview": "not-requested",
-  "durationMs": 12445,
+  "durationMs": 7167,
   "browserCheck": {
     "requested": false,
     "ran": false
